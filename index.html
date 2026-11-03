@@ -1,181 +1,47 @@
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <title>Demo</title>
-
-    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/aframe-blink-controls@0.4.3/dist/aframe-blink-controls.min.js"></script>
-
-    <script>      
-      AFRAME.registerComponent('simple-grabbable', {
-        init: function () { this.grabbed = false; }
-      });
-
-      AFRAME.registerComponent('simple-grabber', {
-        schema: { maxDistance: { type: 'number', default: 2 } },
-        init: function () {
-          const el = this.el;
-          const sceneEl = el.sceneEl;
-          this.grabbedEl = null;
-          const rotationSpeed = 0.05;
-          const scaleSpeed = 0.02;
-          const minScale = 0.1;
-          const maxScale = 30;
-
-          // Grip Down: Attach
-          el.addEventListener('gripdown', () => {
-            if (this.grabbedEl) return;
-            const handPos = new THREE.Vector3();
-            el.object3D.getWorldPosition(handPos);
-
-            let nearest = null;
-            let nearestDist = this.data.maxDistance;
-
-            document.querySelectorAll('[simple-grabbable]').forEach(obj => {
-              const objPos = new THREE.Vector3();
-              obj.object3D.getWorldPosition(objPos);
-              const d = handPos.distanceTo(objPos);
-              if (d < nearestDist) {
-                nearestDist = d;
-                nearest = obj;
-              }
-            });
-
-            if (nearest) {
-              this.grabbedEl = nearest;
-              el.object3D.attach(nearest.object3D);
-            }
-          });
-
-          // Grip Up: Detach
-          el.addEventListener('gripup', () => {
-            if (!this.grabbedEl) return;
-            sceneEl.object3D.attach(this.grabbedEl.object3D);
-            this.grabbedEl = null;
-          });
-
-          // Thumbstick: rotate (X axis) and scale (Y axis) while grabbed
-          el.addEventListener('thumbstickmoved', evt => {
-            if (!this.grabbedEl) return;
-            const obj3D = this.grabbedEl.object3D;
-
-            // Rotate around Y with horizontal axis
-            obj3D.rotation.y -= evt.detail.x * rotationSpeed;
-
-            // Scale uniformly with vertical axis
-            const factor = 1 + evt.detail.y * scaleSpeed;
-            const next = obj3D.scale.x * factor;
-            const clamped = Math.max(minScale, Math.min(maxScale, next));
-            obj3D.scale.setScalar(clamped);
-          });
-        }
-      });
-    </script>
-  </head>
-
-  <body>
-    <a-scene background="color: #ECECEC">
-      <a-plane rotation="-90 0 0" width="20" height="20" color="#7BC8A4" class="teleportable"></a-plane>
-
-      <a-entity id="rig" position="0 0 0">
-        <a-camera id="head" position="0 1.6 0" wasd-controls-enabled="false"></a-camera>
-
-        <a-entity id="leftHand"
-                  oculus-touch-controls="hand: left"
-                  laser-controls="hand: left"
-                  raycaster="showLine: true; far: 2; objects: .teleportable"
-                  simple-grabber
-                  blink-controls="cameraRig: #rig;
-                                  teleportOrigin: #head;
-                                  collisionEntities: .teleportable;
-                                  snapTurn: true;">
-        </a-entity>
-
-        <a-entity id="rightHand"
-                  oculus-touch-controls="hand: right"
-                  laser-controls="hand: right"
-                  raycaster="showLine: true; far: 2"
-                  simple-grabber> </a-entity>
-      </a-entity>
-
-      <!-- constant_curvature_polyhedra models arranged in a grid -->
-      <a-entity id="model_flat_torus"
-                gltf-model="url(constant_curvature_polyhedra/flat_torus.glb)"
-                position="-2 1.2 -2"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_orientable_g1"
-                gltf-model="url(constant_curvature_polyhedra/Orientable_g1_v9.glb)"
-                position="0 1.2 -2"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_orientable_g2"
-                gltf-model="url(constant_curvature_polyhedra/Orientable_g2_v24.glb)"
-                position="2 1.2 -2"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_orientable_g3"
-                gltf-model="url(constant_curvature_polyhedra/Orientable_g3_v24.glb)"
-                position="-2 1.2 -4"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_orientable_g6"
-                gltf-model="url(constant_curvature_polyhedra/Orientable_g6_v36.glb)"
-                position="0 1.2 -4"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g1"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g1_v6.glb)"
-                position="2 1.2 -4"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g2"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g2_v9_part.glb)"
-                position="-3 1.2 -6"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g3_1"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g3_v18_part_1_2.glb)"
-                position="-1 1.2 -6"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g3_2"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g3_v18_part_2_2.glb)"
-                position="1 1.2 -6"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g4_1"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g4_v24_part_1_2.glb)"
-                position="3 1.2 -6"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-
-      <a-entity id="model_non_orientable_g4_2"
-                gltf-model="url(constant_curvature_polyhedra/Non_Orientable_g4_v24_part_2_2.glb)"
-                position="0 1.2 -8"
-                scale="1 1 1"
-                simple-grabbable>
-      </a-entity>
-    </a-scene>
-  </body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101819">
+  <meta name="description" data-i18n-content="description" content="Explore polyhedra of constant Gaussian curvature in your browser and in VR.">
+  <title>Polyhedra — WebXR Viewer</title><link rel="icon" href="./favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+  <header class="app-header">
+    <button class="icon-button mobile-only" id="library-toggle" data-i18n-aria-label="openLibrary" aria-label="Open model library" aria-expanded="false" aria-controls="library">☰</button>
+    <a class="brand" href="./" data-i18n-aria-label="home" aria-label="Polyhedra home"><img src="./favicon.svg" alt="" width="32" height="32"><span>POLYHEDRA<small>AN EXPLORATION IN SPACE</small></span></a>
+    <div class="header-divider"></div><span class="header-caption"><span data-i18n="collectionCaption">Polyhedra of constant curvature</span></span>
+    <div class="header-actions"><select id="language" class="language-select" aria-label="Language" data-i18n-aria-label="language"><option value="en" lang="en">English</option><option value="ja" lang="ja">日本語</option></select><button id="help-button" class="quiet-button" data-i18n-aria-label="help" aria-label="Guide">? <span class="help-label"><span data-i18n="help">Guide</span></span></button><button id="enter-vr" class="primary-button" disabled><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M4 6h16a2 2 0 0 1 2 2v9a1 1 0 0 1-1 1h-5l-2-3h-4l-2 3H3a1 1 0 0 1-1-1V8a2 2 0 0 1 2-2Z"></path><circle cx="7" cy="11" r="2"></circle><circle cx="17" cy="11" r="2"></circle></svg><span><span data-i18n="vrChecking">Checking VR</span></span></button></div>
+  </header>
+  <main class="workspace">
+    <div id="library-backdrop" class="library-backdrop" hidden></div>
+    <aside class="library" id="library" data-i18n-aria-label="library" aria-label="Model library">
+      <div class="library-heading"><span class="eyebrow">COLLECTION</span><span class="count" id="model-count">11 MODELS</span></div>
+      <h1><span data-i18n="chooseShape">Choose a shape</span><span class="accent">.</span></h1>
+      <label class="search-box"><svg viewbox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg><input type="search" id="model-search" data-i18n-placeholder="searchPlaceholder" placeholder="Search by name or genus" data-i18n-aria-label="search" aria-label="Search models" autocomplete="off"></label>
+      <div class="filters" role="group" data-i18n-aria-label="surfaceType" aria-label="Surface type"><button data-filter="all" class="active" aria-pressed="true"><span data-i18n="all">All</span></button><button data-filter="orientable" aria-pressed="false"><span data-i18n="orientable">Orientable</span></button><button data-filter="nonorientable" aria-pressed="false"><span data-i18n="nonorientable">Non-orientable</span></button></div>
+      <nav id="model-list" class="model-list" data-i18n-aria-label="selectModel" aria-label="Select a model"></nav><p class="empty-state" id="empty-search" hidden><span data-i18n="noMatches">No matching models.</span><br><span data-i18n="changeSearch">Try a different search.</span></p>
+      <div class="library-footer"><button id="open-file" class="import-button"><span aria-hidden="true">＋</span> <span data-i18n="openFile">Open your GLB</span> <span class="file-tag">LOCAL</span></button><input type="file" id="file-input" accept=".glb" hidden><a href="https://github.com/SotoHisakawa/Polyhedra-of-Constant-Gaussian-Curvature" target="_blank" rel="noopener noreferrer"><span data-i18n="research">Models &amp; research</span> <span aria-hidden="true">↗</span></a><span class="footer-caption">Polyhedra of Constant Gaussian Curvature</span></div>
+    </aside>
+    <section class="stage" id="stage" data-i18n-aria-label="viewer" aria-label="3D viewer">
+      <div id="viewport" tabindex="0" role="region" data-i18n-aria-label="viewportHelp" aria-label="3D model. Drag to orbit, scroll to zoom. Use arrow keys to change models."></div>
+      <div class="stage-heading"><div class="eyebrow"><span class="live-dot"></span> SPATIAL VIEWER <span class="stage-index" id="model-index">01 / 11</span></div><h2 id="model-title"><span data-i18n="initialTitle">Loading a shape</span></h2><p id="model-subtitle"><span data-i18n="initialSubtitle">Polyhedra of constant Gaussian curvature</span></p></div>
+      <div class="stage-tools"><button class="icon-button" id="share-button" data-i18n-aria-label="copyLink" aria-label="Copy model link" data-i18n-title="copyLinkTitle" title="Copy model link"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="m10 14 4-4M8 16l-1 1a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0m2 1 1-1a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0" transform="translate(1 0)"></path></svg></button><button class="icon-button" id="fullscreen-button" data-i18n-aria-label="fullscreen" aria-label="Enter fullscreen" data-i18n-title="fullscreen" title="Enter fullscreen"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg></button></div>
+      <div class="loading-card" id="loading" role="status"><span class="spinner"></span><span id="loading-text"><span data-i18n="loading">Loading model…</span></span><button id="retry-button" class="quiet-button" hidden><span data-i18n="retry">Retry</span></button></div>
+      <div class="view-presets" role="group" data-i18n-aria-label="view" aria-label="Viewpoint"><span>VIEW</span><button data-view="perspective" data-i18n-aria-label="perspective" aria-label="Perspective view" data-i18n-title="perspective" title="Perspective view">3D</button><button data-view="front" data-i18n-aria-label="frontView" aria-label="Front view" data-i18n-title="frontView" title="Front view"><span data-i18n="front">F</span></button><button data-view="top" data-i18n-aria-label="topView" aria-label="Top view" data-i18n-title="topView" title="Top view"><span data-i18n="top">T</span></button></div>
+      <div class="model-caption"><span class="caption-rule"></span><p id="model-note"><span data-i18n="initialNote">Drag to explore from every angle.</span></p><span id="mesh-stats"></span></div>
+      <div class="viewer-controls" data-i18n-aria-label="settings" aria-label="Display settings">
+        <div class="control-main"><div class="display-modes" role="group" data-i18n-aria-label="displayMode" aria-label="Display mode"><button data-mode="surface" class="active" aria-pressed="true"><span data-i18n="surface">Surface</span></button><button data-mode="wireframe" aria-pressed="false"><span data-i18n="wireframe">Wireframe</span></button><button data-mode="xray" aria-pressed="false"><span data-i18n="xray">X-ray</span></button></div><span class="control-divider"></span><button class="tool-button active" id="edges-button" aria-pressed="true"><span aria-hidden="true">◇</span> <span data-i18n="xr.edges">Edges</span></button><button class="tool-button" id="rotate-button" aria-pressed="false"><span aria-hidden="true">⟳</span> <span data-i18n="xr.spin">Auto-rotate</span></button><button class="tool-button" id="reset-button" data-i18n-title="resetHelp" title="Reset position, size and view (R)"><span aria-hidden="true">⌖</span> <span data-i18n="xr.reset">Reset</span></button></div>
+        <div class="control-secondary"><div class="swatches" role="group" data-i18n-aria-label="modelColor" aria-label="Model color"><button data-color="#75ddd0" style="--swatch:#75ddd0" data-i18n-aria-label="mint" aria-label="Mint" aria-pressed="true" class="selected"></button><button data-color="#e9b485" style="--swatch:#e9b485" data-i18n-aria-label="amber" aria-label="Amber" aria-pressed="false"></button><button data-color="#adb9f1" style="--swatch:#adb9f1" data-i18n-aria-label="lavender" aria-label="Lavender" aria-pressed="false"></button><button data-color="#e1e8e6" style="--swatch:#e1e8e6" data-i18n-aria-label="white" aria-label="White" aria-pressed="false"></button></div><label class="scale-control" for="model-scale"><span><span data-i18n="size">Size</span></span><input id="model-scale" type="range" min="0.25" max="3" step="0.01" value="1"><output id="scale-output" for="model-scale">1.00×</output></label><button class="quiet-button grid-button active" id="grid-button" aria-pressed="true"><span data-i18n="grid">Grid</span></button></div>
+      </div>
+      <div class="stage-footer"><span><span data-i18n="orbitHint">Drag to orbit</span> <span class="dot-separator">·</span> <span data-i18n="zoomHint">Scroll to zoom</span> <span class="dot-separator">·</span> <span data-i18n="panHint">Right-drag to pan</span></span><span id="vr-status"><span data-i18n="vrCheckingStatus">Checking WebXR support</span></span></div>
+      <div class="drop-overlay" id="drop-overlay" hidden><span><span data-i18n="dropFile">Drop a GLB file</span></span><small><span data-i18n="localOnly">Opened on your device</span></small></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-heading"><span class="eyebrow">QUICK GUIDE</span><button class="icon-button" id="close-help" data-i18n-aria-label="closeHelp" aria-label="Close guide">×</button></div><h2 id="help-title"><span data-i18n="helpTitle">Explore shapes in space.</span></h2><p class="dialog-intro"><span data-i18n="helpIntro">Choose a model, rotate it, and look inside. Explore the same collection on desktop, mobile, or in VR.</span></p><div class="guide-section"><h3><span data-i18n="mouseTouch">Mouse / touch</span></h3><dl><dt><span data-i18n="orbit">Orbit</span></dt><dd><span data-i18n="orbitAction">Left-drag / one-finger drag</span></dd><dt><span data-i18n="zoom">Zoom</span></dt><dd><span data-i18n="zoomAction">Scroll / pinch</span></dd><dt><span data-i18n="pan">Pan</span></dt><dd><span data-i18n="panAction">Right-drag / two-finger drag</span></dd><dt><span data-i18n="keyboard">Keyboard</span></dt><dd><span data-i18n="keyboardAction">← → Change model · R Reset · Space Auto-rotate</span><br><span data-i18n="keyboardFocus">Focus the 3D view to use shortcuts</span></dd></dl></div><div class="guide-section"><h3><span data-i18n="vrHeadset">VR headset</span></h3><p><span data-i18n="vrInstructions">Open this page in a WebXR-capable browser and choose “Enter VR”. HTTPS or localhost is required.</span></p><dl><dt><span data-i18n="grab">Grab &amp; rotate</span></dt><dd><span data-i18n="grabAction">Point at the model, hold grip, and move your hand</span></dd><dt><span data-i18n="size">Size</span></dt><dd><span data-i18n="resizeAction">Hold with both hands and change their distance</span></dd><dt><span data-i18n="adjust">Fine adjustment</span></dt><dd><span data-i18n="adjustAction">Right stick: left/right to rotate, up/down to resize</span></dd><dt><span data-i18n="vrMenu">Model &amp; display</span></dt><dd><span data-i18n="vrMenuAction">Point at the panel and press the trigger</span><br><span data-i18n="vrNextAction">Left stick: previous / next model</span></dd></dl><p class="guide-note"><span data-i18n="vrNote">A stationary inspection space, also suitable for seated use. Hand-tracking gestures are not supported.</span></p></div><div class="guide-section"><h3><span data-i18n="aboutCollection">About the collection</span></h3><p><span data-i18n="aboutText">Genus and vertex counts refer to the original mathematical surface. Split models show individual parts. Sizes are normalized for viewing.</span></p><a href="https://github.com/SotoHisakawa/Polyhedra-of-Constant-Gaussian-Curvature" target="_blank" rel="noopener noreferrer"><span data-i18n="researchLink">Explore the research &amp; source models ↗</span></a></div></dialog>
+  <noscript><div class="fatal-notice"><span data-i18n="noScript">Please enable JavaScript to use this viewer.</span></div></noscript>
+  <script type="module" src="./src/main.js"></script>
+  <script>window.addEventListener('error', function(event) { if(event.target && event.target.tagName === 'SCRIPT') { document.getElementById('loading-text').textContent = document.documentElement.lang === 'ja' ? 'ビュワーを読み込めませんでした。HTTP サーバー経由で開いて、再読み込みしてください。' : 'Could not load the viewer. Open it through an HTTP server and reload.'; document.querySelector('.spinner').hidden = true; } }, true);</script>
+</body>
 </html>
