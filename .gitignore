@@ -1,3 +1,11 @@
 .DS_Store
 *.log
 node_modules/
+
+# Local research notes and agent files
+/research/
+/.claude/
+AGENTS.md
+agents.md
+HANDOFF.md
+desktop.ini
